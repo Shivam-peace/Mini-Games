@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f1e8" />
+    <title>Criss-Cross</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Criss-Cross home">
+          <span class="brand-mark" aria-hidden="true">
+            <span>×</span><span>○</span>
+          </span>
+          <span>CRISS-CROSS</span>
+        </a>
+
+        <div class="mode-switch" aria-label="Game mode">
+          <button class="mode-button active" type="button" data-mode="cpu">VS CPU</button>
+          <button class="mode-button" type="button" data-mode="friend">VS FRIEND</button>
+        </div>
+
+        <button class="sound-button" type="button" aria-label="Mute sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5 6.8 8.5H3.5v7h3.3L11 19V5Z" />
+            <path class="sound-waves" d="M15 8.2a5.5 5.5 0 0 1 0 7.6M17.8 5.5a9.2 9.2 0 0 1 0 13" />
+          </svg>
+        </button>
+      </header>
+
+      <section class="game-area" aria-label="Criss-Cross game">
+        <div class="players" aria-label="Players">
+          <div class="player-card active" id="player-x">
+            <div class="player-symbol x-symbol" aria-hidden="true">×</div>
+            <div class="player-details">
+              <span class="player-name" id="player-x-name">YOU</span>
+              <strong class="player-score" id="score-x">0</strong>
+            </div>
+          </div>
+
+          <div class="versus">VS</div>
+
+          <div class="player-card" id="player-o">
+            <div class="player-symbol o-symbol" aria-hidden="true">○</div>
+            <div class="player-details">
+              <span class="player-name" id="player-o-name">CPU</span>
+              <strong class="player-score" id="score-o">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="difficulty-picker" id="difficulty-picker" role="group" aria-label="CPU difficulty">
+          <span class="difficulty-label">CPU LEVEL</span>
+          <div class="difficulty-options">
+            <button class="difficulty-button" type="button" data-difficulty="easy" aria-pressed="false">EASY</button>
+            <button class="difficulty-button active" type="button" data-difficulty="medium" aria-pressed="true">MEDIUM</button>
+            <button class="difficulty-button" type="button" data-difficulty="hard" aria-pressed="false">HARD</button>
+          </div>
+          <span class="difficulty-hint" id="difficulty-hint">Sometimes plans ahead</span>
+        </div>
+
+        <div class="board-wrap">
+          <div class="turn-label" id="turn-label" aria-live="polite">YOUR TURN</div>
+          <div class="board" id="board" role="grid" aria-label="Game board">
+            <button class="cell" type="button" role="gridcell" data-index="0" aria-label="Top left"></button>
+            <button class="cell" type="button" role="gridcell" data-index="1" aria-label="Top center"></button>
+            <button class="cell" type="button" role="gridcell" data-index="2" aria-label="Top right"></button>
+            <button class="cell" type="button" role="gridcell" data-index="3" aria-label="Middle left"></button>
+            <button class="cell" type="button" role="gridcell" data-index="4" aria-label="Middle center"></button>
+            <button class="cell" type="button" role="gridcell" data-index="5" aria-label="Middle right"></button>
+            <button class="cell" type="button" role="gridcell" data-index="6" aria-label="Bottom left"></button>
+            <button class="cell" type="button" role="gridcell" data-index="7" aria-label="Bottom center"></button>
+            <button class="cell" type="button" role="gridcell" data-index="8" aria-label="Bottom right"></button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="secondary-button" id="new-round" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 0-2.34 5.66M20 5v6h-6" />
+            </svg>
+            NEW ROUND
+          </button>
+          <button class="primary-button" id="reset-score" type="button">RESET SCORE</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="outcome-overlay" id="outcome-overlay" hidden>
+      <section class="outcome-card" id="outcome-card" role="dialog" aria-modal="true" aria-labelledby="outcome-title" aria-describedby="outcome-message" tabindex="-1">
+        <div class="confetti" id="confetti" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="outcome-visual" id="outcome-visual" aria-hidden="true">🎉</div>
+        <p class="outcome-eyebrow" id="outcome-eyebrow">NICE ONE!</p>
+        <h1 id="outcome-title">You win!</h1>
+        <p class="outcome-message" id="outcome-message">That was a lovely bit of strategy.</p>
+        <button class="primary-button outcome-button" id="play-again" type="button">PLAY AGAIN</button>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./script.js"></script>
+  </body>
+</html>
