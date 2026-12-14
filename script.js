@@ -40,8 +40,8 @@ let toastTimer;
 
 const difficultyDescriptions = {
   easy: "Random moves",
-  medium: "Sometimes plans ahead",
-  hard: "Smart, but makes mistakes"
+  medium: "Tactics with occasional misses",
+  hard: "Plans ahead, but can slip"
 };
 
 function getWinningLine() {
@@ -179,15 +179,36 @@ function findRandomMove() {
   const available = board
     .map((cell, index) => cell ? -1 : index)
     .filter(index => index !== -1);
-  return available[Math.floor(Math.random() * available.length)] ?? null;
+  return chooseRandom(available);
 }
 
-function findBestMove() {
-  function minimax(state, isMaximizing) {
-    const winner = winningLines.find(([a, b, c]) =>
-      state[a] && state[a] === state[b] && state[a] === state[c]
-    );
-    if (winner) return state[winner[0]] === "O" ? 10 : -10;
+function chooseRandom(moves) {
+  return moves[Math.floor(Math.random() * moves.length)] ?? null;
+}
+
+function getWinningPlayer(state) {
+  const line = winningLines.find(([a, b, c]) =>
+    state[a] && state[a] === state[b] && state[a] === state[c]
+  );
+  return line ? state[line[0]] : null;
+}
+
+function findWinningMove(player) {
+  for (let index = 0; index < board.length; index++) {
+    if (board[index]) continue;
+    board[index] = player;
+    const wins = getWinningPlayer(board) === player;
+    board[index] = "";
+    if (wins) return index;
+  }
+  return null;
+}
+
+function scoreCpuMoves() {
+  function minimax(state, isMaximizing, depth = 0) {
+    const winner = getWinningPlayer(state);
+    if (winner === "O") return 10 - depth;
+    if (winner === "X") return depth - 10;
     if (state.every(Boolean)) return 0;
 
     if (isMaximizing) {
@@ -195,7 +216,7 @@ function findBestMove() {
       for (let i = 0; i < 9; i++) {
         if (!state[i]) {
           state[i] = "O";
-          best = Math.max(best, minimax(state, false));
+          best = Math.max(best, minimax(state, false, depth + 1));
           state[i] = "";
         }
       }
@@ -206,7 +227,7 @@ function findBestMove() {
     for (let i = 0; i < 9; i++) {
       if (!state[i]) {
         state[i] = "X";
-        best = Math.min(best, minimax(state, true));
+        best = Math.min(best, minimax(state, true, depth + 1));
         state[i] = "";
       }
     }
@@ -214,25 +235,50 @@ function findBestMove() {
   }
 
   let bestScore = -Infinity;
-  let move = null;
+  const scoredMoves = [];
   for (let i = 0; i < 9; i++) {
     if (!board[i]) {
       board[i] = "O";
-      const score = minimax(board, false);
+      const score = minimax(board, false, 1);
       board[i] = "";
-      if (score > bestScore) {
-        bestScore = score;
-        move = i;
-      }
+      scoredMoves.push({ move: i, score });
+      bestScore = Math.max(bestScore, score);
     }
   }
-  return move;
+  return {
+    bestMoves: scoredMoves.filter(({ score }) => score === bestScore).map(({ move }) => move),
+    weakerMoves: scoredMoves.filter(({ score }) => score < bestScore).map(({ move }) => move)
+  };
+}
+
+function chooseMediumMove() {
+  const available = board
+    .map((cell, index) => cell ? -1 : index)
+    .filter(index => index !== -1);
+  if (Math.random() < 0.4) return chooseRandom(available);
+
+  const winningMove = findWinningMove("O");
+  if (winningMove !== null) return winningMove;
+
+  const blockingMove = findWinningMove("X");
+  if (blockingMove !== null) return blockingMove;
+
+  const preferred = [4, 0, 2, 6, 8].filter(index => !board[index]);
+  return chooseRandom(preferred.length ? preferred : available);
+}
+
+function chooseHardMove() {
+  const { bestMoves, weakerMoves } = scoreCpuMoves();
+  if (weakerMoves.length && Math.random() < 0.15) {
+    return chooseRandom(weakerMoves);
+  }
+  return chooseRandom(bestMoves);
 }
 
 function chooseCpuMove() {
-  const blunderChance = { easy: 1, medium: 0.55, hard: 0.2 }[cpuDifficulty];
-  if (Math.random() < blunderChance) return findRandomMove();
-  return findBestMove();
+  if (cpuDifficulty === "easy") return findRandomMove();
+  if (cpuDifficulty === "medium") return chooseMediumMove();
+  return chooseHardMove();
 }
 
 function cpuMove() {
@@ -245,7 +291,7 @@ function cpuMove() {
     const move = chooseCpuMove();
     cpuThinking = false;
     if (move !== null) makeMove(move, "O");
-  }, 420);
+  }, { easy: 300, medium: 430, hard: 600 }[cpuDifficulty]);
 }
 
 function resetRound(announce = false) {
