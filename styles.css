@@ -33,6 +33,7 @@ a {
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .app-shell {
@@ -644,12 +645,18 @@ button {
 
 @media (max-width: 680px) {
   .topbar {
-    height: 72px;
+    min-height: 120px;
+    height: auto;
     grid-template-columns: 1fr auto;
-    padding: 0 16px;
+    grid-template-areas:
+      "brand sound"
+      "mode mode";
+    row-gap: 8px;
+    padding: 10px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
   }
 
   .brand {
+    grid-area: brand;
     font-size: 14px;
   }
 
@@ -659,25 +666,59 @@ button {
   }
 
   .mode-switch {
-    position: fixed;
-    z-index: 5;
-    left: 50%;
-    bottom: 16px;
-    transform: translateX(-50%);
+    position: static;
+    grid-area: mode;
+    justify-self: center;
+    transform: none;
+    max-width: 100%;
   }
 
   .sound-button {
+    grid-area: sound;
+  }
+
+  .mode-button {
+    min-width: 112px;
+    min-height: 42px;
+  }
+
+  .difficulty-picker {
+    display: grid;
+    grid-template-columns: max-content auto;
+    gap: 5px 8px;
+    margin: -4px 0 15px;
+  }
+
+  .difficulty-label {
+    align-self: center;
+  }
+
+  .difficulty-options {
+    justify-self: end;
+  }
+
+  .difficulty-button {
+    min-width: 57px;
+    min-height: 42px;
+    padding: 0 9px;
+  }
+
+  .difficulty-hint {
     grid-column: 2;
+    justify-self: end;
+    font-size: 10px;
   }
 
   .game-area {
     justify-content: flex-start;
-    padding-top: 22px;
+    padding-top: 18px;
+    padding-bottom: max(38px, env(safe-area-inset-bottom));
   }
 
   .players {
     width: min(390px, 100%);
     grid-template-columns: 1fr 34px 1fr;
+    margin-bottom: 20px;
   }
 
   .player-card {
@@ -700,7 +741,13 @@ button {
   }
 
   .actions {
+    width: min(390px, 100%);
     margin-top: 24px;
+    padding: 0 4px;
+  }
+
+  .actions button {
+    flex: 1;
   }
 }
 
@@ -714,6 +761,18 @@ button {
   }
 
   .actions button {
-    min-width: 138px;
+    min-width: 0;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+}
+
+@media (hover: none) {
+  .cell:not(.filled):hover {
+    background: var(--card);
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
   }
 }
